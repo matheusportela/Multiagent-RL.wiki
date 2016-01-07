@@ -1,1 +1,0 @@
-A simple explanation on how this code is organized and which "conceptual blocks" (adapter system, controller system) are associated to which code files.
