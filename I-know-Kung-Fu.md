@@ -7,7 +7,7 @@ In order to create a learning agent, we only need to incorporate the learn-act s
 ```python
 import learning
 
-class LearningAgent(object):
+class SARSAAgent(object):
     def __init__(self):
         self.learning_algorithm = learning.SARSA()
         self.previous_state = None
