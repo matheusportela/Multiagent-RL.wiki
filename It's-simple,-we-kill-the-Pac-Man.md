@@ -4,18 +4,8 @@ For instance, let's create an agent that always walk North (assuming that `North
 
 ```python
 class NorthAgent(object):
-    def choose_action(self):
+    def choose_action(self, state, action, reward, legal_actions, explore):
         return 'North'
 ```
 
 That's it! This agent chooses the action `North` whenever requested.
-
-A more complex agent may use a learning algorithm to select the best possible action for the given state, such as the following example.
-
-```python
-class LearningAgent(object):
-    def __init__(self, learning_algorithm):
-        self.learning_algorithm = learning_algorithm
-    def choose_action(self, state):
-        return learning_algorithm.act(state)
-```
