@@ -9,3 +9,18 @@ class NorthAgent(object):
 ```
 
 That's it! This agent chooses the action `North` whenever requested.
+
+We also modify `simulator.py` to send a `RegisterMessage` to controller informing that we must launch one `NorthAgent` instance before the simulation loop starts.
+
+```python
+message = messages.RegisterMessage(
+    agent_id=0, # Dummy agent ID number
+    agent_team=0, # Dummy team number
+    agent_class=NorthAgent)
+self.send_message(message)
+self.receive_message() # Receive ACK
+
+# Enter simulation loop
+```
+
+Now, our `NorthAgent` is running in the controller and it can be requested by the simulator whenever a new action is necessary.
