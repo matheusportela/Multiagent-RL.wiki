@@ -14,23 +14,7 @@ The `simulator` script executes the Pac-Man simulator, extracts the state from t
 
 ### Agents
 
-The `agents` module contains agents implementation for action selection. By implementing the `choose_action` method, the agent instance must return a valid action according to its execution environment. For instance, the following agent always walk North assuming that `'North'` is a valid representation of an action that moves it upwards in a particular simulator.
-
-```python
-class NorthAgent(object):
-    def choose_action(self):
-        return 'North'
-```
-
-A more complex agent may use a learning algorithm to select the best possible action for the given state, such as the following example.
-
-```python
-class LearningAgent(object):
-    def __init__(self, learning_algorithm):
-        self.learning_algorithm = learning_algorithm
-    def choose_action(self, state):
-        return learning_algorithm.act(state)
-```
+The `agents` module contains agents implementation for action selection. By implementing the `choose_action` method, the agent instance must return a valid action according to its execution environment.
 
 The module also contains behaviors, which are pre-defined reactive action selection processes. For instance, the flee behavior always select the action that moves the agent away from its enemies. On the other hand, a random behavior, such as presented below, randomly selects any legal action for the given state.
 
