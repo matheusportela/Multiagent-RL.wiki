@@ -36,7 +36,7 @@ Reinforcement Learning is the learning approach used in this work for action sel
 Machine Learning is all about estimating from collected data in order to predict unseen cases. Many of its algorithms can be applied in several parts of a robot, such as in measurement interpretation, action selection, and state estimation and prediction.
 
 * [Emily Fox, Carlos Guestrin - Coursera's Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning): This is the best possible way to start studying Machine Learning. Free to watch, this series of courses combines pretty well theory explanations and programming practices.
-* [Tom M. Mitchell - Machine Learning][http://www.amazon.com/Machine-Learning-Tom-M-Mitchell/dp/0070428077/]: Possibly one of the most famous books in Machine Learning, this book explains in great detail the origins of each Machine Learning technique and is definitely a great reference.
+* [Tom M. Mitchell - Machine Learning](http://www.amazon.com/Machine-Learning-Tom-M-Mitchell/dp/0070428077/): Possibly one of the most famous books in Machine Learning, this book explains in great detail the origins of each Machine Learning technique and is definitely a great reference.
 * [Christopher Bishop - Pattern Recognition and Machine Learning](http://www.amazon.com/Pattern-Recognition-Learning-Information-Statistics/dp/0387310738): A undergraduate and early-graduate level introduction to Machine Learning, this is an interesting book to start studying Machine Learning.
 
 ## Multiagent Systems
