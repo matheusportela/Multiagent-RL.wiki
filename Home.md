@@ -4,3 +4,4 @@
 4. [**I know Kung Fu:**](wiki/I-know-Kung-Fu) A simple tutorial on how to use a new learning method for the agent (different from Q-learning). It assumes, of course, that the method is already implemented, it just needs to be incorporated.
 5. [**A brave new world:**](wiki/A-brave-new-world) A simple tutorial on how to use a different simulator.
 6. [**Hasta la vista, baby:**](wiki/Hasta-la-vista,-baby) Ideas on how to adapt the system to communicate through ROS.
+7. [**To infinity and beyond:**](wiki/To-infinity-and-beyond) Thoughts on how to enhance Multiagent RL.
