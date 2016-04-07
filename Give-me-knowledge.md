@@ -29,7 +29,7 @@ Reinforcement Learning is the learning approach used in this work for action sel
 
 * [Richard S. Sutton, Andrew G. Barto - Reinforcement Learning](http://www.amazon.com/Reinforcement-Learning-Introduction-Adaptive-Computation/dp/0262193981): This book is a no-brainer with respect to Reinforcement Learning studies. Written for people with no knowledge in the area, it is extremely simple to understand and apply Reinforcement Learning algorithms after reading this work.
 * [Christopher J.C.H Watkins, Peter Dayan - Q-learning](http://www.gatsby.ucl.ac.uk/~dayan/papers/cjch.pdf): This paper is a seminal work in Q-learning, one of the most famous Reinforcement Learning algorithms and used in this project.
-* [Marina Irodova, Robert H. Sloan](https://www.aaai.org/Papers/FLAIRS/2005/Flairs05-075.pdf): Irodova and Sloan presents the challenges of using Q-learning with continuous environments and a method to adapt the basic algorithm for this use case.
+* [Marina Irodova, Robert H. Sloan - Reinforcement Learning and Function Approximation](https://www.aaai.org/Papers/FLAIRS/2005/Flairs05-075.pdf): Irodova and Sloan presents the challenges of using Q-learning with continuous environments and a method to adapt the basic algorithm for this use case.
 
 ## Machine Learning
 
