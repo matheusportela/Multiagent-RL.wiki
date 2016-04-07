@@ -5,3 +5,4 @@
 5. [**A brave new world:**](wiki/A-brave-new-world) A simple tutorial on how to use a different simulator.
 6. [**Hasta la vista, baby:**](wiki/Hasta-la-vista,-baby) Ideas on how to adapt the system to communicate through ROS.
 7. [**To infinity and beyond:**](wiki/To-infinity-and-beyond) Thoughts on how to enhance Multiagent RL.
+8. [**Give me knowledge:**](wiki/Give-me-knowledge) Study references to understand state estimation and reinforcement learning techniques.
