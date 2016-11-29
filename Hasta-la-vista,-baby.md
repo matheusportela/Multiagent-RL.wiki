@@ -3,28 +3,34 @@ Your use case may involve higher stakes, such as using real robots instead of si
 Referring to [A brave new world](wiki/A-Brave-New-World), ROS could nicely fit the example simulation loop by communicating with the real robots instead of simulating an environment. We only need to get or estimate the state somehow and send the selected actions through ROS to the robots.
 
 ```python
-import agents
+from multiagentrl import core
+from multiagentrl import messages
 
-def simulate():
-    ros = ROSCommunicationChannel()
 
-    agent1 = CommunicatingAgent()
-    agent2 = CommunicatingAgent()
+class ExampleExperiment(core.BaseExperiment):
+    def __init__(self, learn_games, test_games):
+        super(ExampleExperiment, self).__init__(
+            learn_games=learn_games,
+            test_games=test_games)
+        self.ros = ROSCommunicationChannel()
 
-    agent1.register_agent(0, agents.NorthAgent)
-    agent2.register_agent(1, agents.SARSAAgent)
+    def execute_game(self):
+        # Send first state before start learning
+        [agent.send_state() for agent in self.agents]
 
-    agent1.init_agent()
-    agent2.init_agent()
+        while True:
+            # Receive an action for the current state
+            actions = [agent.receive_action() for agent in self.agents]
 
-    agent1.start_game()
-    agent2.start_game()
+            # Communicate with ROS
+            self.ros.send_actions(actions)
+            self.ros.receive_states()
 
-    while True:
-        state = ros.get_state()
-        agent1_action = agent1.get_action(state)
-        agent2_action = agent2.get_action(state)
-        ros.send_actions(agent1_action, agent2_action)
+            # Update state to learn from the received reward
+            [agent.send_state() for agent in self.agents]
+
+            # Get reward when executing the action and reaching the new state
+            [agent.send_reward() for agent in self.agents]
 ```
 
 Now, it would be possible to see the action in real-time in the real world!
