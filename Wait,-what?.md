@@ -1,43 +1,37 @@
 ## Code structure
 
-The entire system was programmed in [Python 2.7](http://www.python.org) and used [The Pac-Man AI Projects](http://ai.berkeley.edu/project_overview.html), by UC Berkeley, as the game simulator.
+Multiagent RL contains two packages that interact when executing a simulation:
 
-Several modules compose the system, which are presented below with their defined roles.
+- **Controller:** Code from `multiagentrl` package that provides common features to be reused by any simulation. Contains the following files:
+  - `core.py`: Main code, providing base classes for adapters, agents and controllers.
+  - `communication.py`: Functionality to receive and send messages between processes and threads.
+  - `controller.py`: Logic when running a simulation, receiving messages from the adapter and sending them to the agents.
+  - `exploration.py`: Exploration algorithms reusable by any simulation, such as [ε-greedy](https://en.wikipedia.org/wiki/Multi-armed_bandit#Semi-uniform_strategies).
+  - `learning.py`: Generic learning algorithms reusable by any simulation, such as [Q-learning](https://en.wikipedia.org/wiki/Q-learning).
+  - `messages.py`: Message classes to be exchanged between adapter and controller.
+- **Adapter:** Code specific for each simulation, such as Windy World and Pac-Man. All adapters must be Python packages inside the `experiments/` directory containing the following files in order to run a successful simulation:
+  - `adapter.py`: Class inheriting from `BaseExperiment`, implementing simulation-specific logic to connect the simulation and Multiagent RL.
+  - `agents.py`: Agents that will be instantiated by the simulation controller when running this simulation.
+  - `plot.py`: Logic to plot the simulation results after running this simulation.
+
+## Controller modules
 
 ### Controller
 
-The `controller` script implements logic to control learning and action selection for each agent by receiving simulator messages, routing them to the appropriate agent, and sending agents' actions to the simulator. In order to communicate with the simulator module via messages, the script instantiates a server object.
-
-### Simulator
-
-The `simulator` script executes the Pac-Man simulator, extracts the state from the current game state, communicates the current state with the `controller` process through a client instance, receives actions from `controller`, and save experiment results. This script is tightly coupled to the Pac-Man simulator and must be modified to use this project in new scenarios.
-
-### Agents
-
-The `agents` module contains agents implementation for action selection. By implementing the `choose_action` method, the agent instance must return a valid action according to its execution environment.
-
-The module also contains behaviors, which are pre-defined reactive action selection processes. For instance, the flee behavior always select the action that moves the agent away from its enemies. On the other hand, a random behavior, such as presented below, randomly selects any legal action for the given state.
-
-An agent can, therefore, use behaviors to select actions and even learn to select the most appropriate behavior for the given state.
-```python
-class RandomBehavior(object):
-    def __call__(self, state, legal_actions):
-        return random.choice(legal_actions)
-
-class BehaviorAgent(object):
-    def __init__(self):
-        self.behavior = RandomBehavior()
-
-    def choose_action(self, state, legal_actions):
-        self.behavior(state, legal_actions)
-```
+The `controller` module provides functionality to receive messages from the adapter and route them to the proper agents. This code is reusable by all simulations, hence its stored in the `multiagentrl` package.
 
 ### Learning
 
-The `learning` module stores general-purpose reinforcement learning algoriths. Every RL algorithm must inherit from the `LearningAlgorithm` class and implement two methods:
+The `learning` module stores general-purpose reinforcement learning algoriths. Every RL algorithm must inherit from the `BaseLearningAlgorithm` class and implement two methods:
 
 * `learn(self, state, action, reward)`: Adapts according to the current state representation, the last performed action, and a numerical reward value.
 * `act(self, state)`: Selects an action for the current state.
+
+### Exploration
+
+The `exploration` module stores general-purpose exploration algoriths. Every exploration algorithm must inherit from the `BaseExplorationAlgorithm` class and implement one method:
+
+* `explore(self, selected_action, legal_actions)`: Returns either the selected action or one of the legal actions for the current state.
 
 ### Communication
 
@@ -49,12 +43,12 @@ The following code implements a client-server architecture where the client send
 
 ```python
 # Server-side script
-import communication as comm
+import communication
 
-server = comm.Server()
+server = communication.TCPServer()
 
-recv_data = server.recv()
-print 'Received "{}"'.format(recv_data)
+received_data = server.receive()
+print 'Received "{}"'.format(received_data)
 
 send_data = 'Server data'
 server.send(send_data)
@@ -63,16 +57,16 @@ print 'Sent "{}"'.format(send_data)
 
 ```python
 # Client-side script
-import communication as comm
+import communication
 
-client = comm.Client()
+client = communication.TCPClient()
 
 send_data = 'Client data'
 client.send(send_data)
 print 'Sent "{}"'.format(send_data)
 
-recv_data = client.recv()
-print 'Received "{}"'.format(recv_data)
+received_data = client.receive()
+print 'Received "{}"'.format(received_data)
 ```
 
 Server output:
@@ -93,22 +87,85 @@ Received "Server data"
 
 The `messages` module stores all kinds of messages used in the Pac-Man application. All messages inherit from `BaseMessage` and have a respective type.
 
-For instance, `AckMessage` is used to communicate the server received the client message but has no special reply.
+For instance, `AcknowledgementMessage` is used to communicate the server received the client message but has no special reply.
 
 ```python
-ACK = 'Ack'
+ACKNOWLEDGMENT_MSG = 'Acknowledgment'
 
-class AckMessage(BaseMessage):
+class AcknowledgementMessage(BaseMessage):
     def __init__(self):
-        super(AckMessage, self).__init__(msg_type=ACK)
+        super(AcknowledgementMessage, self).__init__(type=ACKNOWLEDGMENT_MSG)
 ```
 
-### State
+## Adapter modules
 
-The `state` module contains the `GameState` class, which holds information about the Pac-Man simulation current state.
+### Adapter
 
-In order to incorporate stochastic information, the `Map` class stores probabilities in each cell and allow Bayesian approaches with `observe` and `predict` methods, according to Bayesian Programming theory. `observe` incorporates new measurements into the map probabilities, whereas `predict` updates the probability without using sensor measurements. `Map` also implements access graphs to take obstacles into account when predicting movements and calculating distances.
+The `adapter` module contains an adapter class, inheriting from `BaseExperiment`, which controls the flow of the simulation. It must also contain the `build_parser()` function, to parse command-line arguments, and `build_adapter_with_args(args)`, to build an adapter instance from the parsed arguments.
+
+```python
+from multiagentrl import core
+from multiagentrl import messages
+
+
+class ExampleExperiment(core.BaseExperiment):
+    def __init__(self, learn_games, test_games):
+        super(ExampleExperiment, self).__init__(
+            learn_games=learn_games,
+            test_games=test_games)
+
+    def execute_game(self):
+        pass
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description='Run example simulation.')
+    parser.add_argument(
+        '-l', '--learn-games', dest='learn_games', type=int, default=1,
+        help='number of games to learn from')
+    parser.add_argument(
+        '-t', '--test-games', dest='test_games', type=int, default=1,
+        help='number of games to test learned policy')
+    return parser
+
+
+def build_adapter_with_args(args):
+    return ExampleExperiment(
+        learn_games=args.learn_games,
+        test_games=args.test_games)
+```
+
+### Agents
+
+The `agents` module contains agent classes to be used for action selection when the simulation is running. They must inherit from `BaseControllerAgent` and implement its virtual methods, namely `start_game`, `stop_game`, `learn` and `act`.
+
+The following agent selects random actions for every simulation step.
+
+```python
+import random
+
+from multiagentrl import core
+
+
+class RandomAgent(core.BaseControllerAgent):
+    """Agent that randomly selects an action."""
+    def __init__(self, agent_id, ally_ids, enemy_ids):
+        super(RandomAgent, self).__init__(agent_id)
+
+    def start_game(self):
+        pass
+
+    def finish_game(self):
+        pass
+
+    def learn(self, state, action, reward):
+        pass
+
+    def act(self, state, legal_actions, explore):
+        if legal_actions:
+            return random.choice(legal_actions)
+```
 
 ### Plot
 
-The `plot` script allows visualization for simulation data. It plots the scores, probability of selecting each behavior, and game duration.
+The `plot` module generate graphs from simulation results. It must contain the `build_parser()` function, to parse command-line arguments, and `plot(args)`, to plot graphs from the parsed arguments.
