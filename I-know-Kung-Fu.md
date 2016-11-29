@@ -1,22 +1,52 @@
 In [It's simple, we kill the Pac-Man](wiki/It's-simple,-we-kill-the-Pac-Man), we understood how to define a new ghost agent. In fact, it was pretty useless since the only action it takes is going North. Now, let's create a more complex agent, one that uses a learning algorithm to select the best possible action for the given state.
 
-As in the previous tutorial, we define a class in `agents.py` that implements `choose_action`. However, instead of blindly selection an action, say we want to use [SARSA](https://en.wikipedia.org/wiki/State-Action-Reward-State-Action) learning algorithm and that algorithm is implemented in `learning.py`. Say also that this algorithm has two methods: `learn` - to incorporate the previous state, current state, executed action, and received reward - and `act` - to select an action based on the current state.
-
-In order to create a learning agent, we only need to incorporate the learn-act steps in `choose_action`, as follows:
+As in the previous tutorial, we define a class in the simulation's `agents.py` file that implements `learn` and `act`. However, instead of blindly selection an action, say we want to use [SARSA](https://en.wikipedia.org/wiki/State-Action-Reward-State-Action) learning algorithm but it is not implemented in `learning.py`. The first step is implementing it:
 
 ```python
-import learning
-
-class SARSAAgent(object):
+# multiagentrl/learning.py
+class SARSA(BaseLearningAlgorithm):
     def __init__(self):
-        self.learning_algorithm = learning.SARSA()
         self.previous_state = None
+        self.previous_action = None
 
-    def choose_action(self, state, action, reward, legal_actions, explore):
-        self.learning.learn(state, self.previous_state, action, reward)
-        action = learning_algorithm.act(state)
-        self.previous_state = state
+    def learn(self, state, action, reward):
+        # Incorporate learning from received state, action and reward
+        pass
+
+    def act(self, state):
+        # Select action from current policy
         return action
 ```
 
-Bang! Now, our agent is capable of learning which actions are better for the current game state.
+Now, we need to create a learning agent in the simulation's `agents.py`:
+
+```python
+# examples/mymodule/agents.py
+from multiagentrl import core
+from multiagentrl import learning
+
+class SARSAAgent(core.BaseControllerAgent):
+    def __init__(self, agent_id, ally_ids, enemy_ids):
+        super(SARSAAgent, self).__init__(agent_id)
+        self.learning = learning.SARSA()
+        self.exploration = exploration.EGreedy(exploration_rate=0.1)
+
+    def start_game(self):
+        pass
+
+    def finish_game(self):
+        pass
+
+    def learn(self, state, action, reward):
+        self.learning.learn(state, action, reward)
+
+    def act(self, state, legal_actions, explore):
+        action = self.learning.act(state)
+
+        if explore:
+            action = self.exploration.explore(action, legal_actions)
+
+        return action
+```
+
+Bang! You just created an agent that learns using SARSA. Now, you only have to update the `adapter.py`, as in [It's simple, we kill the Pac-Man](wiki/It's-simple,-we-kill-the-Pac-Man), to make sure it sends the `SARSAAgent` class when starting the simulation.
