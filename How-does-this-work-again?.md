@@ -1,27 +1,32 @@
-**Multiagent RL** is a system to execute and evaluate multiple simulated robotic agents and have them learn to select appropriate behaviors in a stochastic environment. Currently, the approach is tested in a predator-prey problem using a modified version of the [Pac-Man game](http://ai.berkeley.edu/project_overview.html) with introduced uncertainties. Therefore, this simplified multi-agent situation aims to answer the following question: **can the ghosts learn to get the Pac-Man?**
+**Multiagent RL** is a system to simulate and evaluate reinforcement learning algorithms in environments with multiple agents acting concurrently. As any reinforcement learning problem, the agents must learn from their own experiences to select the appropriate actions or behaviors that will maximize the future rewards.
 
-In order to run the system, two processes are necessary: one that implements agents intelligence, in our case `controller.py`, and another that provides an interface to the real agents. Since we are using the Pacman simulator, we interface it in the module `simulator.py`.
+Currently, Multiagent RL contains two modules out-of-the-box in the `experiments/` directory:
 
-First, it's necessary to run the `controller.py` script, which will launch a server that listens to simulator messages, process them by learning with new information, and returns actions for each agent.
+- **Windy world:** A toy scenario where a single agent must learn to reach a goal position from a world containing a lake, which yields huge punishments when the agents steps into it, and windy, which displaces the agent randomly by one position.
+- **Pac-Man:** [Modified version of the Pac-Man game](http://ai.berkeley.edu/project_overview.html), developed at UC Berkeley, where either the Pac-Man and the ghosts can benefit from reinforcement learning algorithms. The Pac-Man should learn how to eat as many food as possible while fleeing from ghosts, whereas ghosts should learn to cooperate to capture the Pac-Man quickly.
 
-```bash
-python controller.py
+In order to run the simulations, you only need to launch the `simulation.py` script with a module name. For instance:
+
+```
+$ python simulation.py windy
 ```
 
-Next, we can launch the Pac-Man simulation with default settings by invoking the command below.
+Each module has its own arguments, which can be accessed with the `-h` flag:
 
-```bash
-python simulator.py
+```
+$ python simulation.py windy -h
 ```
 
-The simulation may be customized with several implemented flags. Check all available settings by executing:
+When starting the simulation, the script launches two threads. One executes the **controller**, responsible by launching agents and routing messages, and the other runs the **adapter**, code in the experiment's `adapter.py` module that connects Multiagent RL with the module simulator.
+
+After running a simulation, the results will be saved into files if you configured to do so. Every module has its own `plot.py` script to parse simulation results and show graphs that enable us to interpret the agents performances. All it requires is the module name and a result file:
 
 ```bash
-python simulator.py -h
+$ python plot.py windy windy_results.res
 ```
 
-If configured to save results into a file, the `plot.py` script can be used to visualize simulation results. For instance, the following command plots all graphs for a `results.txt` file.
+You can also find out the module's plot specific arguments using the `-h` flag:
 
 ```bash
-python plot.py -i results.txt
+$ python plot.py windy -h
 ```
